@@ -3,66 +3,53 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AnixzzStore | Skincare, Cosmetics & Jewellery</title>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <title>AnixzzStore — Futuristic Storefront</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
     :root {
-      --bg-dark: #06090e;
-      --neon-green: #00ff88;
+      --bg: #050811;
+      --glass: rgba(16, 24, 42, 0.65);
+      --glass-border: rgba(120, 255, 220, 0.18);
+      --neon-green: #00ff9d;
       --neon-cyan: #00e5ff;
-      --glass-bg: rgba(255, 255, 255, 0.04);
-      --glass-border: rgba(255, 255, 255, 0.12);
-      --text-main: #f3f7fa;
-      --text-muted: #94a3b8;
+      --text: #f3f7ff;
+      --muted: #9fb0cc;
     }
 
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      font-family: 'Outfit', sans-serif;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
 
     body {
-      background-color: var(--bg-dark);
-      color: var(--text-main);
-      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
       min-height: 100vh;
+      overflow-x: hidden;
     }
 
-    /* 3D Background Canvas */
     #bg-canvas {
       position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
+      inset: 0;
       z-index: -1;
       pointer-events: none;
     }
 
-    /* Glass Navbar */
     header {
       position: sticky;
-      top: 16px;
-      z-index: 100;
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 14px 24px;
-      background: rgba(10, 15, 24, 0.65);
+      top: 0;
+      z-index: 20;
       backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid var(--glass-border);
-      border-radius: 16px;
+      background: rgba(5, 8, 17, 0.78);
+      border-bottom: 1px solid var(--glass-border);
+      padding: 14px 18px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+      gap: 12px;
+      flex-wrap: wrap;
     }
 
-    .logo {
-      font-size: 1.5rem;
-      font-weight: 700;
+    .brand {
+      font-size: 1.2rem;
+      font-weight: 800;
       letter-spacing: 1px;
       background: linear-gradient(90deg, var(--neon-green), var(--neon-cyan));
       -webkit-background-clip: text;
@@ -71,579 +58,471 @@
 
     .nav-actions {
       display: flex;
-      gap: 14px;
+      gap: 10px;
       align-items: center;
     }
 
-    .cart-btn {
-      background: linear-gradient(135deg, rgba(0, 255, 136, 0.15), rgba(0, 229, 255, 0.15));
-      border: 1px solid var(--neon-cyan);
-      color: var(--text-main);
-      padding: 8px 18px;
-      border-radius: 12px;
+    button {
       cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
       font-weight: 600;
-      transition: 0.3s;
+      font-size: 0.9rem;
+      transition: transform 0.15s ease, opacity 0.2s ease;
     }
 
-    .cart-btn:hover {
-      box-shadow: 0 0 15px rgba(0, 229, 255, 0.4);
-      transform: translateY(-2px);
+    button:hover { transform: translateY(-1px); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--neon-green), var(--neon-cyan));
+      color: #041018;
     }
 
-    /* Hero Section */
+    .btn-ghost {
+      background: var(--glass);
+      color: var(--text);
+      border: 1px solid var(--glass-border);
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px 60px;
+    }
+
     .hero {
-      max-width: 1200px;
-      margin: 40px auto 30px;
-      padding: 40px 24px;
-      text-align: center;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(14px);
+      border-radius: 20px;
+      padding: 22px;
+      margin-bottom: 22px;
     }
 
-    .hero h1 {
-      font-size: clamp(2rem, 5vw, 3.4rem);
-      font-weight: 700;
-      line-height: 1.15;
-      margin-bottom: 14px;
-    }
+    .hero h1 { font-size: 1.6rem; margin-bottom: 8px; }
+    .hero p { color: var(--muted); font-size: 0.95rem; }
 
-    .hero span {
-      background: linear-gradient(90deg, var(--neon-green), var(--neon-cyan));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .hero p {
-      color: var(--text-muted);
-      max-width: 600px;
-      margin: 0 auto 24px;
-      font-size: 1.05rem;
-    }
-
-    /* Category Filter Pills */
     .filters {
       display: flex;
-      justify-content: center;
+      gap: 8px;
       flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 36px;
-      padding: 0 16px;
+      margin-bottom: 18px;
     }
 
-    .filter-btn {
-      background: var(--glass-bg);
-      border: 1px solid var(--glass-border);
-      color: var(--text-muted);
-      padding: 8px 20px;
-      border-radius: 999px;
-      cursor: pointer;
-      font-size: 0.95rem;
-      backdrop-filter: blur(10px);
-      transition: 0.25s;
+    .filter-btn.active {
+      background: linear-gradient(135deg, var(--neon-green), var(--neon-cyan));
+      color: #041018;
     }
 
-    .filter-btn.active, .filter-btn:hover {
-      border-color: var(--neon-green);
-      color: #06090e;
-      background: var(--neon-green);
-      font-weight: 600;
-      box-shadow: 0 0 16px rgba(0, 255, 136, 0.35);
-    }
-
-    /* Main Container */
-    .container {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 0 20px 80px;
-    }
-
-    /* Product Grid & 3D Tilt Glass Cards */
-    .product-grid {
+    .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-      gap: 24px;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
     }
 
     .card {
-      background: var(--glass-bg);
+      background: var(--glass);
       border: 1px solid var(--glass-border);
-      border-radius: 20px;
-      padding: 18px;
       backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      transition: transform 0.2s ease, border-color 0.3s ease, box-shadow 0.3s ease;
-      transform-style: preserve-3d;
+      border-radius: 18px;
+      padding: 14px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      gap: 10px;
+      position: relative;
     }
 
-    .card:hover {
-      border-color: var(--neon-cyan);
-      box-shadow: 0 12px 30px rgba(0, 229, 255, 0.15);
+    .badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(0, 255, 157, 0.16);
+      color: var(--neon-green);
+      border: 1px solid rgba(0, 255, 157, 0.45);
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
     }
 
-    .card-img-wrap {
+    .card img {
       width: 100%;
       aspect-ratio: 1 / 1;
+      object-fit: cover;
+      border-radius: 12px;
       background: #ffffff;
-      border-radius: 14px;
-      overflow: hidden;
-      margin-bottom: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
     }
 
-    .card-img-wrap img {
-      width: 85%;
-      height: 85%;
-      object-fit: contain;
-      transition: transform 0.3s ease;
-    }
+    .brand-tag { color: var(--neon-cyan); font-size: 0.78rem; font-weight: 600; }
+    .title { font-size: 1rem; font-weight: 700; margin-top: 2px; }
 
-    .card:hover .card-img-wrap img {
-      transform: scale(1.06);
-    }
+    .price-row { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+    .final-price { font-size: 1.08rem; font-weight: 800; color: var(--neon-green); }
+    .old-price { font-size: 0.85rem; color: var(--muted); text-decoration: line-through; }
 
-    .brand-tag {
-      font-size: 0.75rem;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      color: var(--neon-cyan);
-      font-weight: 600;
-    }
+    .card-actions { display: flex; gap: 8px; margin-top: 6px; }
+    .card-actions button { flex: 1; padding: 8px 10px; font-size: 0.82rem; }
 
-    .card h3 {
-      font-size: 1.05rem;
-      margin: 4px 0 8px;
-      font-weight: 600;
-    }
-
-    .price-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 12px;
-    }
-
-    .price {
-      font-size: 1.2rem;
-      font-weight: 700;
-      color: var(--neon-green);
-    }
-
-    .btn-group {
-      display: flex;
-      gap: 8px;
-    }
-
-    .btn-add, .btn-combo {
-      padding: 8px 12px;
-      border-radius: 10px;
-      border: none;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 0.85rem;
-      transition: 0.25s;
-    }
-
-    .btn-add {
-      background: linear-gradient(90deg, var(--neon-green), var(--neon-cyan));
-      color: #05080c;
-    }
-
-    .btn-combo {
-      background: rgba(255, 255, 255, 0.08);
-      color: var(--text-main);
+    .panel {
+      background: var(--glass);
       border: 1px solid var(--glass-border);
+      backdrop-filter: blur(16px);
+      border-radius: 20px;
+      padding: 18px;
+      margin-bottom: 22px;
     }
 
-    .btn-combo:hover {
-      border-color: var(--neon-green);
-      color: var(--neon-green);
-    }
-
-    /* Custom Combo Builder Section */
-    .combo-section {
-      margin-top: 64px;
-      background: linear-gradient(145deg, rgba(0, 255, 136, 0.05), rgba(0, 229, 255, 0.05));
-      border: 1px solid var(--neon-cyan);
-      border-radius: 24px;
-      padding: 28px;
-      backdrop-filter: blur(18px);
-    }
-
-    .combo-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 20px;
-    }
-
-    .combo-header h2 {
-      font-size: 1.5rem;
-      background: linear-gradient(90deg, var(--neon-green), var(--neon-cyan));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
+    .panel h2 { font-size: 1.2rem; margin-bottom: 10px; color: var(--neon-cyan); }
 
     .combo-slots {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 16px;
-      margin-bottom: 20px;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin: 12px 0;
     }
 
     .slot {
-      background: rgba(6, 9, 14, 0.65);
       border: 1px dashed var(--glass-border);
-      border-radius: 14px;
-      padding: 16px;
-      text-align: center;
-      min-height: 90px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-    }
-
-    .slot.filled {
-      border-style: solid;
-      border-color: var(--neon-green);
-    }
-
-    .combo-footer {
+      border-radius: 12px;
+      padding: 10px;
+      min-height: 64px;
+      font-size: 0.88rem;
+      color: var(--muted);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 16px;
-      padding-top: 16px;
+      gap: 8px;
+    }
+
+    .summary-box {
+      margin-top: 12px;
+      padding-top: 12px;
       border-top: 1px solid var(--glass-border);
-    }
-
-    /* Cart Drawer */
-    .cart-drawer {
-      position: fixed;
-      top: 0;
-      right: -380px;
-      width: 350px;
-      max-width: 90vw;
-      height: 100vh;
-      background: rgba(8, 12, 20, 0.92);
-      backdrop-filter: blur(20px);
-      border-left: 1px solid var(--glass-border);
-      z-index: 200;
-      padding: 24px;
       display: flex;
-      flex-direction: column;
-      transition: right 0.35s ease;
-    }
-
-    .cart-drawer.open {
-      right: 0;
-    }
-
-    .cart-items {
-      flex: 1;
-      overflow-y: auto;
-      margin: 20px 0;
-      display: flex;
-      flex-direction: column;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
       gap: 12px;
+    }
+
+    .payment-box {
+      margin-top: 10px;
+      font-size: 0.86rem;
+      color: var(--muted);
     }
 
     .cart-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: var(--glass-bg);
-      padding: 10px 14px;
-      border-radius: 12px;
-      border: 1px solid var(--glass-border);
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      gap: 10px;
+      font-size: 0.9rem;
     }
 
-    .checkout-btn {
-      width: 100%;
-      padding: 14px;
-      border-radius: 12px;
-      border: none;
-      background: linear-gradient(90deg, var(--neon-green), var(--neon-cyan));
-      color: #05080c;
-      font-weight: 700;
-      font-size: 1rem;
-      cursor: pointer;
-    }
+    .qty-controls { display: flex; align-items: center; gap: 6px; }
+    .qty-controls button { padding: 4px 9px; font-size: 0.8rem; }
   </style>
 </head>
 <body>
-
   <canvas id="bg-canvas"></canvas>
 
   <header>
-    <div class="logo">ANIXZZSTORE</div>
+    <div class="brand" id="store-brand">ANIXZZSTORE</div>
     <div class="nav-actions">
-      <button class="cart-btn" onclick="toggleCart()">Cart (<span id="cart-count">0</span>)</button>
+      <button class="btn-ghost" onclick="scrollToSection('combo-section')">Combo (<span id="combo-count">0</span>/3)</button>
+      <button class="btn-primary" onclick="scrollToSection('cart-section')">Cart (<span id="cart-count">0</span>)</button>
     </div>
   </header>
 
-  <section class="hero">
-    <h1>Next-Gen <span>Glow & Style</span> Delivered</h1>
-    <p>Authentic skincare, cosmetics, personal care & jewellery — curated in one futuristic store.</p>
-  </section>
-
-  <div class="filters">
-    <button class="filter-btn active" onclick="filterProducts('all', this)">All Products</button>
-    <button class="filter-btn" onclick="filterProducts('skincare', this)">Skincare</button>
-    <button class="filter-btn" onclick="filterProducts('cosmetics', this)">Cosmetics</button>
-    <button class="filter-btn" onclick="filterProducts('personal', this)">Personal Care</button>
-    <button class="filter-btn" onclick="filterProducts('jewellery', this)">Jewellery</button>
-  </div>
-
   <main class="container">
-    <div class="product-grid" id="product-grid"></div>
+    <section class="hero">
+      <h1>Curated Glow & Everyday Essentials</h1>
+      <p id="hero-sub">Pick any 3 items in the Combo Builder to unlock an instant combo discount.</p>
+    </section>
 
-    <!-- Custom Combo Builder -->
-    <section class="combo-section">
-      <div class="combo-header">
-        <h2>⚡ Custom 3-Item Combo Builder</h2>
-        <span style="color: var(--neon-green); font-weight: 600;">Pick any 3 items & get 15% OFF!</span>
-      </div>
+    <div class="filters" id="category-filters"></div>
+    <div class="grid" id="product-grid"></div>
+
+    <section class="panel" id="combo-section">
+      <h2>3-Item Combo Builder</h2>
+      <p id="combo-desc" style="color: var(--muted); font-size: 0.9rem;"></p>
       <div class="combo-slots" id="combo-slots"></div>
-      <div class="combo-footer">
-        <div>
-          <span style="color: var(--text-muted);">Combo Total: </span>
-          <strong style="font-size: 1.3rem; color: var(--neon-cyan);" id="combo-total">₹0</strong>
+      <div class="summary-box">
+        <div id="combo-pricing">Select 3 items to see combo price.</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn-ghost" onclick="clearCombo()">Clear Combo</button>
+          <button class="btn-primary" onclick="checkoutComboWhatsApp()">Order Combo on WhatsApp</button>
         </div>
-        <button class="btn-add" style="padding: 12px 24px; font-size: 0.95rem;" onclick="addComboToCart()">Add Combo to Cart</button>
       </div>
+      <div class="payment-box" id="payment-info-combo"></div>
+    </section>
+
+    <section class="panel" id="cart-section">
+      <h2>Your Cart</h2>
+      <div id="cart-items"></div>
+      <div class="summary-box">
+        <div id="cart-total">Total: ₹0</div>
+        <button class="btn-primary" onclick="checkoutCartWhatsApp()">Order Cart on WhatsApp</button>
+      </div>
+      <div class="payment-box" id="payment-info-cart"></div>
     </section>
   </main>
 
-  <!-- Cart Drawer -->
-  <aside class="cart-drawer" id="cart-drawer">
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-      <h3>Your Cart</h3>
-      <button onclick="toggleCart()" style="background:none; border:none; color:#fff; font-size:1.3rem; cursor:pointer;">✕</button>
-    </div>
-    <div class="cart-items" id="cart-items"></div>
-    <div>
-      <div style="display:flex; justify-content:space-between; margin-bottom:14px; font-size:1.1rem;">
-        <span>Total:</span>
-        <strong style="color:var(--neon-green);" id="cart-total">₹0</strong>
-      </div>
-      <button class="checkout-btn" onclick="checkoutWhatsApp()">Order via WhatsApp / Checkout</button>
-    </div>
-  </aside>
-
-  <!-- Three.js CDN for 3D Interactive Background -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-
+  <script src="config.js"></script>
   <script>
-    // 1. Sample Product Data (Apne actual products aur image URLs yahan replace kar lena)
-    const products = [
-      { id: 1, name: "Dot & Key Vitamin C Serum", brand: "Dot & Key", category: "skincare", price: 449, img: "https://via.placeholder.com/300/ffffff/000000?text=Dot+%26+Key+Serum" },
-      { id: 2, name: "Plix Pineapple Glow Face Wash", brand: "Plix", category: "skincare", price: 299, img: "https://via.placeholder.com/300/ffffff/000000?text=Plix+Face+Wash" },
-      { id: 3, name: "Mamaearth Ubtan Sunscreen", brand: "Mamaearth", category: "skincare", price: 399, img: "https://via.placeholder.com/300/ffffff/000000?text=Mamaearth+Sunscreen" },
-      { id: 4, name: "Dermatouch Salicylic Gel", brand: "Dermatouch", category: "skincare", price: 349, img: "https://via.placeholder.com/300/ffffff/000000?text=Dermatouch+Gel" },
-      { id: 5, name: "Pond's Super Light Gel", brand: "Pond's", category: "personal", price: 275, img: "https://via.placeholder.com/300/ffffff/000000?text=Ponds+Light+Gel" },
-      { id: 6, name: "Vaseline Gluta-Hya Lotion", brand: "Vaseline", category: "personal", price: 320, img: "https://via.placeholder.com/300/ffffff/000000?text=Vaseline+Gluta-Hya" },
-      { id: 7, name: "Matte Liquid Lip Tint", brand: "Anixzz Luxe", category: "cosmetics", price: 249, img: "https://via.placeholder.com/300/ffffff/000000?text=Matte+Lip+Tint" },
-      { id: 8, name: "Minimalist Gold Plated Chain", brand: "Anixzz Jewels", category: "jewellery", price: 399, img: "https://via.placeholder.com/300/ffffff/000000?text=Gold+Chain" }
-    ];
+    const cfg = typeof STORE_CONFIG !== "undefined" ? STORE_CONFIG : {
+      storeName: "ANIXZZSTORE",
+      whatsappNumber: "917804996361",
+      upiId: "",
+      paymentMethod: "WhatsApp Order",
+      comboDiscountPercent: 15,
+      products: []
+    };
 
-    let cart = [];
+    let activeCategory = "all";
     let comboItems = [];
+    let cart = [];
 
-    // 2. Render Products with 3D Hover Tilt
-    function renderProducts(filter = 'all') {
-      const grid = document.getElementById('product-grid');
-      grid.innerHTML = '';
-      const filtered = filter === 'all' ? products : products.filter(p => p.category === filter);
+    document.getElementById("store-brand").textContent = cfg.storeName || "ANIXZZSTORE";
+    document.title = `${cfg.storeName || "AnixzzStore"} — Storefront`;
+    document.getElementById("combo-desc").textContent =
+      `Add 3 products to get ${cfg.comboDiscountPercent || 0}% off on your combo.`;
 
-      filtered.forEach(p => {
-        const card = document.createElement('div');
-        card.className = 'card';
-        card.innerHTML = `
-          <div>
-            <div class="card-img-wrap">
-              <img src="${p.img}" alt="${p.name}">
+    const paymentText = [
+      cfg.paymentMethod ? `Payment Mode: ${cfg.paymentMethod}` : "",
+      cfg.upiId ? `UPI ID: ${cfg.upiId}` : ""
+    ].filter(Boolean).join(" | ");
+
+    document.getElementById("payment-info-combo").textContent = paymentText;
+    document.getElementById("payment-info-cart").textContent = paymentText;
+
+    function getDiscountedPrice(product) {
+      const disc = Number(product.discountPercent || 0);
+      const base = Number(product.price || 0);
+      return Math.round(base - (base * disc) / 100);
+    }
+
+    function renderFilters() {
+      const cats = ["all", ...new Set((cfg.products || []).map(p => p.category).filter(Boolean))];
+      const el = document.getElementById("category-filters");
+      el.innerHTML = cats.map(c => `
+        <button class="btn-ghost filter-btn ${activeCategory === c ? "active" : ""}" onclick="setCategory('${c}')">
+          ${c.toUpperCase()}
+        </button>
+      `).join("");
+    }
+
+    function setCategory(cat) {
+      activeCategory = cat;
+      renderFilters();
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById("product-grid");
+      const list = (cfg.products || []).filter(p => activeCategory === "all" || p.category === activeCategory);
+
+      grid.innerHTML = list.map(p => {
+        const disc = Number(p.discountPercent || 0);
+        const finalPrice = getDiscountedPrice(p);
+        return `
+          <article class="card">
+            ${disc > 0 ? `<span class="badge">${disc}% OFF</span>` : ""}
+            <div>
+              <img src="${p.img}" alt="${p.name}" />
+              <div class="brand-tag" style="margin-top:10px;">${p.brand || ""}</div>
+              <div class="title">${p.name}</div>
+              <div class="price-row">
+                <span class="final-price">₹${finalPrice}</span>
+                ${disc > 0 ? `<span class="old-price">₹${p.price}</span>` : ""}
+              </div>
             </div>
-            <span class="brand-tag">${p.brand}</span>
-            <h3>${p.name}</h3>
-          </div>
-          <div class="price-row">
-            <span class="price">₹${p.price}</span>
-            <div class="btn-group">
-              <button class="btn-combo" onclick="addToCombo(${p.id})">+ Combo</button>
-              <button class="btn-add" onclick="addToCart(${p.id})">Add</button>
+            <div class="card-actions">
+              <button class="btn-primary" onclick="addToCart(${p.id})">Add Cart</button>
+              <button class="btn-ghost" onclick="addToCombo(${p.id})">+ Combo</button>
             </div>
-          </div>
+          </article>
         `;
-
-        // 3D Tilt Effect
-        card.addEventListener('mousemove', (e) => {
-          const rect = card.getBoundingClientRect();
-          const x = e.clientX - rect.left - rect.width / 2;
-          const y = e.clientY - rect.top - rect.height / 2;
-          card.style.transform = `perspective(800px) rotateY(${x / 18}deg) rotateX(${-y / 18}deg)`;
-        });
-        card.addEventListener('mouseleave', () => {
-          card.style.transform = `perspective(800px) rotateY(0deg) rotateX(0deg)`;
-        });
-
-        grid.appendChild(card);
-      });
+      }).join("");
     }
 
-    function filterProducts(cat, btn) {
-      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      renderProducts(cat);
+    function addToCart(id) {
+      const prod = cfg.products.find(p => p.id === id);
+      if (!prod) return;
+      const existing = cart.find(item => item.id === id);
+      if (existing) existing.qty += 1;
+      else cart.push({ ...prod, qty: 1 });
+      renderCart();
     }
 
-    // 3. Combo Builder Logic
-    function renderCombo() {
-      const slotsDiv = document.getElementById('combo-slots');
-      slotsDiv.innerHTML = '';
-      let rawTotal = 0;
+    function changeQty(id, delta) {
+      const item = cart.find(i => i.id === id);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) cart = cart.filter(i => i.id !== id);
+      renderCart();
+    }
 
-      for (let i = 0; i < 3; i++) {
-        const item = comboItems[i];
-        const slot = document.createElement('div');
-        slot.className = item ? 'slot filled' : 'slot';
-        if (item) {
-          rawTotal += item.price;
-          slot.innerHTML = `
-            <strong>${item.name}</strong>
-            <span style="color:var(--neon-green); margin:4px 0;">₹${item.price}</span>
-            <button onclick="removeFromCombo(${i})" style="background:none; border:none; color:#ff5e5e; cursor:pointer; font-size:0.8rem;">Remove</button>
-          `;
-        } else {
-          slot.innerHTML = `<span style="color:var(--text-muted);">Slot ${i + 1}: Click "+ Combo" on any product</span>`;
-        }
-        slotsDiv.appendChild(slot);
+    function renderCart() {
+      const container = document.getElementById("cart-items");
+      const totalCount = cart.reduce((sum, i) => sum + i.qty, 0);
+      const totalAmount = cart.reduce((sum, i) => sum + getDiscountedPrice(i) * i.qty, 0);
+
+      document.getElementById("cart-count").textContent = totalCount;
+      document.getElementById("cart-total").textContent = `Total: ₹${totalAmount}`;
+
+      if (!cart.length) {
+        container.innerHTML = `<p style="color: var(--muted); font-size: 0.9rem;">Cart is empty.</p>`;
+        return;
       }
 
-      const finalTotal = comboItems.length === 3 ? Math.round(rawTotal * 0.85) : rawTotal;
-      document.getElementById('combo-total').innerText = `₹${finalTotal}` + (comboItems.length === 3 ? ' (15% OFF Applied)' : '');
+      container.innerHTML = cart.map(item => `
+        <div class="cart-item">
+          <div>
+            <strong>${item.name}</strong><br />
+            <span style="color: var(--muted); font-size: 0.82rem;">₹${getDiscountedPrice(item)} each</span>
+          </div>
+          <div class="qty-controls">
+            <button class="btn-ghost" onclick="changeQty(${item.id}, -1)">-</button>
+            <span>${item.qty}</span>
+            <button class="btn-ghost" onclick="changeQty(${item.id}, 1)">+</button>
+          </div>
+        </div>
+      `).join("");
     }
 
     function addToCombo(id) {
       if (comboItems.length >= 3) {
-        alert("Combo mein maximum 3 items add ho sakte hain!");
+        alert("Combo already has 3 items. Clear or remove one first.");
         return;
       }
-      const product = products.find(p => p.id === id);
-      comboItems.push(product);
+      const prod = cfg.products.find(p => p.id === id);
+      if (!prod) return;
+      comboItems.push(prod);
       renderCombo();
     }
 
-    function removeFromCombo(index) {
+    function removeComboAt(index) {
       comboItems.splice(index, 1);
       renderCombo();
     }
 
-    function addComboToCart() {
-      if (comboItems.length < 3) {
-        alert("15% discount ke liye 3 items select karo!");
-        return;
-      }
-      const rawTotal = comboItems.reduce((sum, item) => sum + item.price, 0);
-      const discounted = Math.round(rawTotal * 0.85);
-      const names = comboItems.map(i => i.name).join(" + ");
-      cart.push({ name: `Custom Combo (${names})`, price: discounted });
+    function clearCombo() {
       comboItems = [];
       renderCombo();
-      updateCart();
-      toggleCart();
     }
 
-    // 4. Cart Logic
-    function addToCart(id) {
-      const product = products.find(p => p.id === id);
-      cart.push({ name: product.name, price: product.price });
-      updateCart();
-    }
-
-    function removeFromCart(index) {
-      cart.splice(index, 1);
-      updateCart();
-    }
-
-    function updateCart() {
-      document.getElementById('cart-count').innerText = cart.length;
-      const list = document.getElementById('cart-items');
-      list.innerHTML = '';
-      let total = 0;
-
-      cart.forEach((item, idx) => {
-        total += item.price;
-        const div = document.createElement('div');
-        div.className = 'cart-item';
-        div.innerHTML = `
-          <div>
-            <div style="font-size:0.9rem; font-weight:600;">${item.name}</div>
-            <div style="color:var(--neon-green); font-size:0.85rem;">₹${item.price}</div>
+    function renderCombo() {
+      document.getElementById("combo-count").textContent = comboItems.length;
+      const slotsEl = document.getElementById("combo-slots");
+      slotsEl.innerHTML = [0, 1, 2].map(idx => {
+        const item = comboItems[idx];
+        if (!item) return `<div class="slot">Slot ${idx + 1}: Empty</div>`;
+        return `
+          <div class="slot">
+            <span><strong>${item.name}</strong><br/><small style="color:var(--neon-green);">₹${getDiscountedPrice(item)}</small></span>
+            <button class="btn-ghost" style="padding:4px 8px;" onclick="removeComboAt(${idx})">✕</button>
           </div>
-          <button onclick="removeFromCart(${idx})" style="background:none; border:none; color:#ff5e5e; cursor:pointer;">✕</button>
         `;
-        list.appendChild(div);
-      });
+      }).join("");
 
-      document.getElementById('cart-total').innerText = `₹${total}`;
+      const subtotal = comboItems.reduce((s, i) => s + getDiscountedPrice(i), 0);
+      const comboDisc = comboItems.length === 3 ? Number(cfg.comboDiscountPercent || 0) : 0;
+      const finalCombo = Math.round(subtotal - (subtotal * comboDisc) / 100);
+
+      document.getElementById("combo-pricing").innerHTML = comboItems.length === 3
+        ? `Subtotal: <s style="color:var(--muted);">₹${subtotal}</s> → <strong style="color:var(--neon-green);">Combo Price (${comboDisc}% OFF): ₹${finalCombo}</strong>`
+        : `Selected ${comboItems.length}/3 items • Current total: ₹${subtotal}`;
     }
 
-    function toggleCart() {
-      document.getElementById('cart-drawer').classList.toggle('open');
+    function openWhatsApp(message) {
+      const phone = (cfg.whatsappNumber || "").replace(/\D/g, "");
+      const url = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+      window.open(url, "_blank");
     }
 
-    function checkoutWhatsApp() {
-      if (cart.length === 0) return alert("Cart khali hai!");
-      let msg = "Hi AnixzzStore! Mujhe yeh order place karna hai:%0A";
-      let total = 0;
-      cart.forEach((item, i) => {
-        msg += `${i + 1}. ${item.name} - ₹${item.price}%0A`;
-        total += item.price;
-      });
-      msg += `%0ATotal: ₹${total}`;
-      // Apna WhatsApp number 91XXXXXXXXXX ki jagah daalna
-      window.open(`https://wa.me/917804996361?text=${msg}`, '_blank');
+    function checkoutComboWhatsApp() {
+      if (comboItems.length !== 3) {
+        alert("Please select 3 items for the combo.");
+        return;
+      }
+      const subtotal = comboItems.reduce((s, i) => s + getDiscountedPrice(i), 0);
+      const disc = Number(cfg.comboDiscountPercent || 0);
+      const finalPrice = Math.round(subtotal - (subtotal * disc) / 100);
+      const lines = comboItems.map((i, idx) => `${idx + 1}. ${i.name} (₹${getDiscountedPrice(i)})`).join("\n");
+
+      const msg =
+        `Hello ${cfg.storeName}, I want to order a 3-Item Combo (${disc}% OFF):\n` +
+        `${lines}\n` +
+        `Final Combo Total: ₹${finalPrice}\n` +
+        `${paymentText ? paymentText : ""}`;
+      openWhatsApp(msg);
     }
 
-    // 5. Three.js 3D Floating Torus Knot & Particles
+    function checkoutCartWhatsApp() {
+      if (!cart.length) {
+        alert("Your cart is empty.");
+        return;
+      }
+      const total = cart.reduce((s, i) => s + getDiscountedPrice(i) * i.qty, 0);
+      const lines = cart.map(i => `• ${i.name} x${i.qty} = ₹${getDiscountedPrice(i) * i.qty}`).join("\n");
+
+      const msg =
+        `Hello ${cfg.storeName}, I want to place an order:\n` +
+        `${lines}\n` +
+        `Total: ₹${total}\n` +
+        `${paymentText ? paymentText : ""}`;
+      openWhatsApp(msg);
+    }
+
+    function scrollToSection(id) {
+      document.getElementById(id).scrollIntoView({ behavior: "smooth" });
+    }
+
+    // Subtle 3D particle background via Three.js
+    const canvas = document.getElementById("bg-canvas");
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
-    const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('bg-canvas'), alpha: true, antialias: true });
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.z = 5;
+
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
-    const geometry = new THREE.TorusKnotGeometry(10, 2.5, 120, 16);
-    const material = new THREE.MeshBasicMaterial({ color: 0x00ff88, wireframe: true, transparent: true, opacity: 0.12 });
-    const torusKnot = new THREE.Mesh(geometry, material);
-    scene.add(torusKnot);
-
-    camera.position.z = 30;
+    const count = 260;
+    const positions = new Float32Array(count * 3);
+    for (let i = 0; i < count * 3; i++) {
+      positions[i] = (Math.random() - 0.5) * 14;
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    const mat = new THREE.PointsMaterial({ color: 0x00e5ff, size: 0.05, transparent: true, opacity: 0.65 });
+    const points = new THREE.Points(geo, mat);
+    scene.add(points);
 
     function animate() {
       requestAnimationFrame(animate);
-      torusKnot.rotation.x += 0.002;
-      torusKnot.rotation.y += 0.003;
+      points.rotation.y += 0.0012;
+      points.rotation.x += 0.0005;
       renderer.render(scene, camera);
     }
     animate();
 
-    window.addEventListener('resize', () => {
+    window.addEventListener("resize", () => {
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
 
-    // Init
+    renderFilters();
     renderProducts();
     renderCombo();
+    renderCart();
   </script>
 </body>
-  </html>
-  
+</html>
